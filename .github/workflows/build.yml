@@ -38,7 +38,7 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease
 
-       - name: Decode Keystore and Sign APK
+      - name: Decode Keystore and Sign APK
         run: |
           echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > release-key.jks
           BUILD_TOOLS_DIR=$(ls -d $ANDROID_HOME/build-tools/* | tail -n 1)
