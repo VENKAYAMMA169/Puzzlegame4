@@ -1,247 +1,393 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>తెలుగు స్లైడింగ్ పజిల్ - Telugu Puzzle</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; user-select: none; }
+  body { background: linear-gradient(135deg, #1a1a2e, #16213e); color: #fff; min-height: 100vh; display: flex; flex-direction: column; padding-bottom: 70px; }
+  
+  /* Header */
+  .header { background: rgba(255,255,255,0.08); padding: 12px 16px; display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid rgba(255,255,255,0.1); }
+  .app-title { font-size: 18px; font-weight: bold; color: #ffd700; }
+  .wallet { background: #2c3e50; padding: 6px 12px; border-radius: 20px; font-weight: bold; color: #2ecc71; border: 1px solid #2ecc71; font-size: 14px; }
+  .icon-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: #fff; margin-left: 8px; }
 
-    var gridSize = 3;
-    var gameMode = 'numbers';
-    var tiles = new Array();
-    var moves = 0;
-    var seconds = 0;
-    var timerInterval = null;
-    var coins = parseInt(localStorage.getItem('tp_coins')) || 50;
-    var soundOn = true;
-    var currentRating = 0;
-    var adRunning = false;
-    var emojis = new Array('🍎','🍌','🍇','🍉','🍓','🍒','🍍','🥝','🥑','🌽','🥕','🍔','🍕','🍩','🍦','🎈','🎁','⚽','🚗','✈️','🚀','🐶','🐱','🦁');
-    var teluguLetters = new Array('అ','ఆ','ఇ','ఈ','ఉ','ఊ','ఋ','ఎ','ఏ','ఐ','ఒ','ఓ','ఔ','అం','అః','క','ఖ','గ','ఘ','చ','ఛ','జ','ఝ','ట');
+  /* Panels */
+  .panel { display: none; flex: 1; padding: 15px; flex-direction: column; align-items: center; max-width: 500px; margin: 0 auto; width: 100%; }
+  #screen-game { display: flex; }
 
-    function playBeep(freq, duration) {
-        if (!soundOn) return;
-        try {
-            var ctx = new (window.AudioContext || window.webkitAudioContext)();
-            var osc = ctx.createOscillator();
-            var gain = ctx.createGain();
-            osc.frequency.value = freq || 500;
-            gain.gain.setValueAtTime(0.1, ctx.currentTime);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start();
-            osc.stop(ctx.currentTime + (duration || 0.08));
-        } catch (e) {}
+  /* Controls */
+  .controls-row { display: flex; gap: 8px; width: 100%; margin-bottom: 10px; justify-content: center; flex-wrap: wrap; }
+  select, button.ctrl-btn { padding: 8px 12px; border-radius: 8px; border: none; font-size: 14px; font-weight: bold; cursor: pointer; }
+  select { background: #0f3460; color: #fff; border: 1px solid #4ecca3; }
+  .ctrl-btn { background: #e94560; color: #fff; }
+  .ad-btn { background: linear-gradient(45deg, #f39c12, #e67e22); color: #fff; width: 100%; padding: 12px; font-size: 15px; border-radius: 10px; border: none; font-weight: bold; margin-bottom: 12px; cursor: pointer; box-shadow: 0 4px 10px rgba(243, 156, 18, 0.3); }
+  .ad-btn:active { transform: scale(0.98); }
+
+  /* Stats */
+  .stats { display: flex; justify-content: space-around; width: 100%; background: rgba(255,255,255,0.05); padding: 10px; border-radius: 10px; margin-bottom: 15px; font-size: 14px; }
+  .stats span b { color: #4ecca3; }
+
+  /* Puzzle Board */
+  #board { display: grid; gap: 6px; background: #0f3460; padding: 10px; border-radius: 12px; width: 100%; max-width: 340px; aspect-ratio: 1 / 1; box-shadow: 0 8px 20px rgba(0,0,0,0.4); }
+  .tile { background: linear-gradient(145deg, #4ecca3, #3db38c); color: #1a1a2e; display: flex; justify-content: center; align-items: center; font-size: 24px; font-weight: bold; border-radius: 8px; cursor: pointer; transition: transform 0.1s; box-shadow: 0 3px 6px rgba(0,0,0,0.2); }
+  .tile:active { transform: scale(0.95); }
+  .tile.empty { background: rgba(255,255,255,0.05); box-shadow: none; cursor: default; }
+
+  /* Cards for Pools & Profile */
+  .card { background: rgba(255,255,255,0.07); border-radius: 12px; padding: 15px; width: 100%; margin-bottom: 12px; border: 1px solid rgba(255,255,255,0.1); }
+  .card h3 { color: #ffd700; margin-bottom: 8px; font-size: 16px; }
+  .card p { font-size: 13px; color: #ddd; margin-bottom: 10px; line-height: 1.5; }
+  .join-btn { background: #2ecc71; color: #1a1a2e; border: none; padding: 10px 15px; border-radius: 8px; font-weight: bold; width: 100%; cursor: pointer; }
+
+  /* Inputs */
+  .input-group { width: 100%; margin-bottom: 10px; }
+  .input-group label { display: block; font-size: 12px; color: #aaa; margin-bottom: 4px; }
+  .input-group input { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #4ecca3; background: #0f3460; color: #fff; font-size: 14px; }
+
+  /* Stars */
+  .stars { display: flex; gap: 8px; font-size: 28px; cursor: pointer; margin: 8px 0; }
+  .star { color: #555; }
+  .star.active { color: #ffd700; }
+
+  /* Banner Ad Placeholder */
+  .ad-banner { width: 100%; background: rgba(0,0,0,0.3); border: 1px dashed #666; padding: 10px; text-align: center; border-radius: 8px; margin-top: 15px; font-size: 12px; color: #aaa; cursor: pointer; }
+
+  /* Bottom Navigation */
+  .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0f3460; display: flex; justify-content: space-around; padding: 10px 0; border-top: 1px solid rgba(255,255,255,0.1); z-index: 100; }
+  .tab-btn { background: none; border: none; color: #aaa; font-size: 13px; font-weight: bold; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .tab-btn.active { color: #4ecca3; }
+</style>
+</head>
+<body>
+
+  <!-- Top Header -->
+  <div class="header">
+    <div class="app-title">🧩 తెలుగు పజిల్</div>
+    <div style="display:flex; align-items:center;">
+      <div class="wallet">🪙 <span id="coin-count">50</span></div>
+      <button id="sound-toggle" class="icon-btn" onclick="toggleSound()">🔊</button>
+    </div>
+  </div>
+
+  <!-- 1. GAME SCREEN -->
+  <div id="screen-game" class="panel">
+    <button class="ad-btn" onclick="watchAd()">🎬 Watch Ad & Get +25 Free Coins</button>
+
+    <div class="controls-row">
+      <select id="mode-select" onchange="changeSettings()">
+        <option value="numbers">🔢 నంబర్లు (1-8)</option>
+        <option value="emojis">🍎 ఎమోజీలు (Photo)</option>
+        <option value="telugu">అ తెలుగు అక్షరాలు</option>
+      </select>
+      <select id="size-select" onchange="changeSettings()">
+        <option value="3">3x3 (సులభం)</option>
+        <option value="4">4x4 (మధ్యస్థం)</option>
+        <option value="5">5x5 (కష్టం)</option>
+      </select>
+      <button class="ctrl-btn" onclick="startNewGame()">🔄 New</button>
+    </div>
+
+    <div class="stats">
+      <span>కదలికలు: <b id="moves">0</b></span>
+      <span>సమయం: <b id="timer">0s</b></span>
+      <span>బహుమతి: <b id="reward">20</b> 🪙</span>
+    </div>
+
+    <div id="board"></div>
+
+    <div class="ad-banner" onclick="watchAd()">
+      📢 స్పాన్సర్డ్ యాడ్ - బోనస్ కాయిన్స్ కోసం ఇక్కడ క్లిక్ చేయండి
+    </div>
+  </div>
+
+  <!-- 2. POOLS SCREEN -->
+  <div id="screen-pools" class="panel">
+    <div class="card">
+      <h3>🏆 సిల్వర్ పూల్ (Silver Pool)</h3>
+      <p>ఎంట్రీ ఫీజు: 20 కాయిన్స్ | గెలిస్తే బహుమతి: 50 కాయిన్స్</p>
+      <button class="join-btn" onclick="joinPool(20, 50)">పూల్‌లో చేరండి (20 🪙)</button>
+    </div>
+    <div class="card">
+      <h3>👑 గోల్డ్ పూల్ (Gold Pool)</h3>
+      <p>ఎంట్రీ ఫీజు: 50 కాయిన్స్ | గెలిస్తే బహుమతి: 150 కాయిన్స్</p>
+      <button class="join-btn" onclick="joinPool(50, 150)">పూల్‌లో చేరండి (50 🪙)</button>
+    </div>
+    <div class="card">
+      <h3>💎 డైమండ్ పూల్ (Diamond Pool)</h3>
+      <p>ఎంట్రీ ఫీజు: 100 కాయిన్స్ | గెలిస్తే బహుమతి: 350 కాయిన్స్</p>
+      <button class="join-btn" onclick="joinPool(100, 350)">పూల్‌లో చేరండి (100 🪙)</button>
+    </div>
+  </div>
+
+  <!-- 3. PROFILE & INFO SCREEN -->
+  <div id="screen-profile" class="panel">
+    <div class="card">
+      <h3>👤 యూజర్ ప్రొఫైల్ (Profile)</h3>
+      <div class="input-group">
+        <label>మీ పేరు (Name)</label>
+        <input type="text" id="prof-name" placeholder="మీ పేరు నమోదు చేయండి">
+      </div>
+      <div class="input-group">
+        <label>మొబైల్ నంబర్ (Mobile Number)</label>
+        <input type="tel" id="prof-mobile" placeholder="10 అంకెల మొబైల్ నంబర్">
+      </div>
+      <div class="input-group">
+        <label>జీమెయిల్ (Gmail)</label>
+        <input type="email" id="prof-email" placeholder="example@gmail.com">
+      </div>
+      <button class="join-btn" onclick="saveProfile()">ప్రొఫైల్ సేవ్ చేయండి</button>
+    </div>
+
+    <div class="card">
+      <h3>⭐ యాప్‌కు రేటింగ్ ఇవ్వండి</h3>
+      <div class="stars" id="star-box">
+        <span class="star" onclick="rateApp(1)">★</span>
+        <span class="star" onclick="rateApp(2)">★</span>
+        <span class="star" onclick="rateApp(3)">★</span>
+        <span class="star" onclick="rateApp(4)">★</span>
+        <span class="star" onclick="rateApp(5)">★</span>
+      </div>
+      <p id="rating-text">మీ విలువైన రేటింగ్ ఇవ్వండి!</p>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:8px;">
+        <h3>ℹ️ యాప్ వివరాలు & డిస్క్లైమర్</h3>
+        <button class="ctrl-btn" style="padding:4px 8px; font-size:12px;" onclick="toggleLang()">EN / తెలుగు</button>
+      </div>
+      <p id="disclaimer-text">
+        ఇది పూర్తిగా వినోదం మరియు మెదడుకు పదును పెట్టే స్లైడింగ్ పజిల్ గేమ్. ఇందులో ఉండే కాయిన్స్ కేవలం గేమ్ ఆడటానికి మాత్రమే ఉపయోగపడతాయి, వీటికి ఎటువంటి నిజమైన నగదు విలువ లేదు.
+      </p>
+    </div>
+  </div>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <button id="tab-game" class="tab-btn active" onclick="switchTab('game')">🎮 గేమ్</button>
+    <button id="tab-pools" class="tab-btn" onclick="switchTab('pools')">🏆 పూల్స్</button>
+    <button id="tab-profile" class="tab-btn" onclick="switchTab('profile')">👤 ప్రొఫైల్</button>
+  </div>
+
+<script>
+  var gridSize = 3;
+  var gameMode = 'numbers';
+  var tiles = [];
+  var moves = 0;
+  var seconds = 0;
+  var timerInterval = null;
+  var coins = parseInt(localStorage.getItem('tp_coins')) || 50;
+  var soundOn = true;
+  var currentLang = 'te';
+
+  var emojis = ['🍎','🍌','🍇','🍉','🍓','🍒','🍍','🥝','🥑','🌽','🥕','🍕','🍔','🍩','⚽','🚗','🚀','⭐','🎈','🎁','🐶','🐱','🦁','🐸'];
+  var teluguLetters = ['అ','ఆ','ఇ','ఈ','ఉ','ఊ','ఋ','ఎ','ఏ','ఐ','ఒ','ఓ','ఔ','అం','క','ఖ','గ','ఘ','చ','ఛ','జ','ఝ','ట','ఠ'];
+
+  function playBeep(freq, duration) {
+    if (!soundOn) return;
+    try {
+      var ctx = new (window.AudioContext || window.webkitAudioContext)();
+      var osc = ctx.createOscillator();
+      var gain = ctx.createGain();
+      osc.frequency.value = freq || 500;
+      gain.gain.setValueAtTime(0.1, ctx.currentTime);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + (duration || 0.08));
+    } catch (e) {}
+  }
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    document.getElementById('sound-toggle').innerText = soundOn ? '🔊' : '🔇';
+  }
+
+  function updateCoins(amount) {
+    coins += amount;
+    if (coins < 0) coins = 0;
+    localStorage.setItem('tp_coins', coins);
+    document.getElementById('coin-count').innerText = coins;
+  }
+
+  function switchTab(tab) {
+    var tabs = document.querySelectorAll('.tab-btn');
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
+    document.getElementById('tab-' + tab).classList.add('active');
+
+    var panels = document.querySelectorAll('.panel');
+    for (var j = 0; j < panels.length; j++) panels[j].style.display = 'none';
+    document.getElementById('screen-' + tab).style.display = 'flex';
+  }
+
+  function changeSettings() {
+    gameMode = document.getElementById('mode-select').value;
+    gridSize = parseInt(document.getElementById('size-select').value);
+    var reward = gridSize === 3 ? 20 : (gridSize === 4 ? 50 : 100);
+    document.getElementById('reward').innerText = reward;
+    startNewGame();
+  }
+
+  function startNewGame() {
+    clearInterval(timerInterval);
+    moves = 0;
+    seconds = 0;
+    document.getElementById('moves').innerText = '0';
+    document.getElementById('timer').innerText = '0s';
+
+    var total = gridSize * gridSize;
+    tiles = [];
+    for (var i = 1; i < total; i++) tiles.push(i);
+    tiles.push(0);
+
+    for (var s = 0; s < 250; s++) {
+      var emptyIdx = tiles.indexOf(0);
+      var neighbors = getNeighbors(emptyIdx);
+      var randIdx = neighbors[Math.floor(Math.random() * neighbors.length)];
+      tiles[emptyIdx] = tiles[randIdx];
+      tiles[randIdx] = 0;
     }
 
-    function toggleSound() {
-        soundOn = !soundOn;
-        document.getElementById('sound-toggle').innerText = soundOn ? '🔊' : '🔇';
+    renderBoard();
+    timerInterval = setInterval(function() {
+      seconds++;
+      document.getElementById('timer').innerText = seconds + 's';
+    }, 1000);
+  }
+
+  function getNeighbors(idx) {
+    var list = [];
+    var row = Math.floor(idx / gridSize);
+    var col = idx % gridSize;
+    if (row > 0) list.push(idx - gridSize);
+    if (row < gridSize - 1) list.push(idx + gridSize);
+    if (col > 0) list.push(idx - 1);
+    if (col < gridSize - 1) list.push(idx + 1);
+    return list;
+  }
+
+  function renderBoard() {
+    var board = document.getElementById('board');
+    board.style.gridTemplateColumns = 'repeat(' + gridSize + ', 1fr)';
+    board.innerHTML = '';
+
+    for (var i = 0; i < tiles.length; i++) {
+      var val = tiles[i];
+      var div = document.createElement('div');
+      div.className = val === 0 ? 'tile empty' : 'tile';
+
+      if (val !== 0) {
+        if (gameMode === 'numbers') div.innerText = val;
+        else if (gameMode === 'emojis') div.innerText = emojis[(val - 1) % emojis.length];
+        else if (gameMode === 'telugu') div.innerText = teluguLetters[(val - 1) % teluguLetters.length];
+
+        div.setAttribute('data-idx', i);
+        div.onclick = function() {
+          moveTile(parseInt(this.getAttribute('data-idx')));
+        };
+      }
+      board.appendChild(div);
     }
+  }
 
-    function updateCoins(amount) {
-        coins += amount;
-        localStorage.setItem('tp_coins', coins);
-        document.getElementById('coin-count').innerText = coins;
+  function moveTile(idx) {
+    var emptyIdx = tiles.indexOf(0);
+    var neighbors = getNeighbors(emptyIdx);
+    if (neighbors.indexOf(idx) !== -1) {
+      tiles[emptyIdx] = tiles[idx];
+      tiles[idx] = 0;
+      moves++;
+      document.getElementById('moves').innerText = moves;
+      playBeep(520, 0.06);
+      renderBoard();
+      checkWin();
     }
+  }
 
-    function switchTab(tab) {
-        var tabs = document.querySelectorAll('.tab-btn');
-        for (var i = 0; i < tabs.length; i++) tabs[i].classList.remove('active');
-        document.getElementById('tab-' + tab).classList.add('active');
-        document.getElementById('screen-game').style.display = (tab === 'game') ? 'flex' : 'none';
-        var panels = document.querySelectorAll('.panel');
-        for (var j = 0; j < panels.length; j++) panels[j].classList.remove('active');
-        if (tab !== 'game') document.getElementById('screen-' + tab).classList.add('active');
+  function checkWin() {
+    for (var i = 0; i < tiles.length - 1; i++) {
+      if (tiles[i] !== i + 1) return;
     }
+    clearInterval(timerInterval);
+    playBeep(800, 0.25);
+    var reward = parseInt(document.getElementById('reward').innerText);
+    updateCoins(reward);
+    setTimeout(function() {
+      alert('🎉 అభినందనలు! మీరు గెలిచారు! +' + reward + ' కాయిన్స్ జమ అయ్యాయి!');
+      startNewGame();
+    }, 200);
+  }
 
-    function setMode(mode) {
-        gameMode = mode;
-        var btns = document.querySelectorAll('.mode-btn');
-        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-        document.getElementById('mode-' + mode).classList.add('active');
-        startNewGame();
+  function watchAd() {
+    window.openwindow.open('https://uplcm.com/4/12565914', '_blank');
+
+    setTimeout(function() {
+      updateCoins(25);
+      playBeep(700, 0.15);
+      alert('🎁 యాడ్ చూసినందుకు +25 కాయిన్స్ జమ అయ్యాయి!');
+    }, 3000);
+  }
+
+  function joinPool(entry, prize) {
+    if (coins < entry) {
+      alert('❌ సరిపడా కాయిన్స్ లేవు! Watch Ad నొక్కి ఉచిత కాయిన్స్ పొందండి.');
+      return;
     }
+    updateCoins(-entry);
+    playBeep(600, 0.1);
+    alert('🏆 పూల్‌లో చేరారు! గెలిస్తే ' + prize + ' కాయిన్స్ పొందుతారు! గేమ్ ఆడండి.');
+    switchTab('game');
+    startNewGame();
+  }
 
-    function setLevel(size) {
-        gridSize = size;
-        var btns = document.querySelectorAll('.level-btn');
-        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('active');
-        document.getElementById('lvl-' + size).classList.add('active');
-        var rewards = { 3: 20, 4: 40, 5: 75 };
-        document.getElementById('reward-preview').innerText = rewards[size];
-        startNewGame();
+  function saveProfile() {
+    var name = document.getElementById('prof-name').value;
+    var mobile = document.getElementById('prof-mobile').value;
+    var email = document.getElementById('prof-email').value;
+    localStorage.setItem('tp_profile', JSON.stringify({ name: name, mobile: mobile, email: email }));
+    playBeep(700, 0.1);
+    alert('✅ మీ ప్రొఫైల్ వివరాలు సేవ్ అయ్యాయి!');
+  }
+
+  function loadProfile() {
+    var saved = localStorage.getItem('tp_profile');
+    if (saved) {
+      var data = JSON.parse(saved);
+      document.getElementById('prof-name').value = data.name || '';
+      document.getElementById('prof-mobile').value = data.mobile || '';
+      document.getElementById('prof-email').value = data.email || '';
     }
+  }
 
-    function getTileLabel(val) {
-        if (val === 0) return '';
-        if (gameMode === 'numbers') return val;
-        if (gameMode === 'emoji') return emojis[(val - 1) % emojis.length];
-        if (gameMode === 'telugu') return teluguLetters[(val - 1) % teluguLetters.length];
-        return val;
+  function rateApp(stars) {
+    var starEls = document.querySelectorAll('.star');
+    for (var i = 0; i < starEls.length; i++) {
+      starEls[i].classList.toggle('active', i < stars);
     }
+    document.getElementById('rating-text').innerText = 'ధన్యవాదాలు! మీరు ' + stars + ' స్టార్స్ రేటింగ్ ఇచ్చారు.';
+    playBeep(750, 0.12);
+  }
 
-    function startNewGame() {
-        clearInterval(timerInterval);
-        moves = 0;
-        seconds = 0;
-        document.getElementById('moves').innerText = 0;
-        document.getElementById('timer').innerText = 0;
-        var total = gridSize * gridSize;
-        tiles = new Array();
-        for (var i = 1; i < total; i++) tiles.push(i);
-        tiles.push(0);
-        var emptyIdx = total - 1;
-        for (var s = 0; s < gridSize * 35; s++) {
-            var neighbors = getNeighbors(emptyIdx);
-            var rand = neighbors[Math.floor(Math.random() * neighbors.length)];
-            var temp = tiles[emptyIdx];
-            tiles[emptyIdx] = tiles[rand];
-            tiles[rand] = temp;
-            emptyIdx = rand;
-        }
-        renderBoard();
-        timerInterval = setInterval(function() {
-            seconds++;
-            document.getElementById('timer').innerText = seconds;
-        }, 1000);
+  function toggleLang() {
+    currentLang = currentLang === 'te' ? 'en' : 'te';
+    var textEl = document.getElementById('disclaimer-text');
+    if (currentLang === 'te') {
+      textEl.innerText = 'ఇది పూర్తిగా వినోదం మరియు మెదడుకు పదును పెట్టే స్లైడింగ్ పజిల్ గేమ్. ఇందులో ఉండే కాయిన్స్ కేవలం గేమ్ ఆడటానికి మాత్రమే ఉపయోగపడతాయి, వీటికి ఎటువంటి నిజమైన నగదు విలువ లేదు.';
+    } else {
+      textEl.innerText = 'This is purely a fun and brain-training sliding puzzle game. The virtual coins in this app are for gameplay entertainment only and hold no real-world monetary value.';
     }
+  }
 
-    function getNeighbors(idx) {
-        var r = Math.floor(idx / gridSize);
-        var c = idx % gridSize;
-        var list = new Array();
-        if (r > 0) list.push(idx - gridSize);
-        if (r < gridSize - 1) list.push(idx + gridSize);
-        if (c > 0) list.push(idx - 1);
-        if (c < gridSize - 1) list.push(idx + 1);
-        return list;
-    }
-
-    function renderBoard() {
-        var board = document.getElementById('puzzle-board');
-        board.style.gridTemplateColumns = 'repeat(' + gridSize + ', 1fr)';
-        board.style.gridTemplateRows = 'repeat(' + gridSize + ', 1fr)';
-        board.innerHTML = '';
-        var fontSize = gridSize === 3 ? '28px' : (gridSize === 4 ? '22px' : '18px');
-        for (var idx = 0; idx < tiles.length; idx++) {
-            (function(index) {
-                var val = tiles[index];
-                var div = document.createElement('div');
-                div.className = 'tile' + (val === 0 ? ' empty' : '') + (val !== 0 && val === index + 1 ? ' correct' : '');
-                div.style.fontSize = fontSize;
-                div.innerText = getTileLabel(val);
-                div.onclick = function() { moveTile(index); };
-                board.appendChild(div);
-            })(idx);
-        }
-    }
-
-    function moveTile(idx) {
-        var emptyIdx = tiles.indexOf(0);
-        if (getNeighbors(emptyIdx).indexOf(idx) !== -1) {
-            var temp = tiles[emptyIdx];
-            tiles[emptyIdx] = tiles[idx];
-            tiles[idx] = temp;
-            moves++;
-            document.getElementById('moves').innerText = moves;
-            playBeep(520, 0.06);
-            renderBoard();
-            checkWin();
-        }
-    }
-
-    function checkWin() {
-        for (var i = 0; i < tiles.length - 1; i++) {
-            if (tiles[i] !== i + 1) return;
-        }
-        clearInterval(timerInterval);
-        playBeep(800, 0.25);
-        var reward = parseInt(document.getElementById('reward-preview').innerText);
-        updateCoins(reward);
-        setTimeout(function() {
-                        alert('🎉 అభినందనలు! మీరు గెలిచారు! +' + reward + ' కాయిన్స్!');
-            startNewGame();
-        }, 200);
-    }
-
-    function watchAd() {
-        if (adRunning) return;
-        adRunning = true;
-
-        var adUrl = 'https://uplcm.com/4/12565914';
-            
-        window.open(adUrl, '_system');
-
-        var btn = document.querySelector('.ad-btn');
-        var timeLeft = 10;
-        btn.disabled = true;
-        btn.innerText = '⏳ యాడ్ లోడ్ అవుతోంది... (' + timeLeft + 'సె)';
-
-        var adTimer = setInterval(function() {
-
-            timeLeft--;
-            if (timeLeft > 0) {
-                btn.innerText = '⏳ వేచి ఉండండి... (' + timeLeft + 'సె)';
-            } else {
-                clearInterval(adTimer);
-                updateCoins(25);
-                playBeep(700, 0.15);
-                btn.innerText = '🎬 యాడ్ చూడండి +25 కాయిన్స్ పొందండి';
-                btn.disabled = false;
-                adRunning = false;
-                alert('🎉 ధన్యవాదాలు! +25 కాయిన్స్ జమ అయ్యాయి!');
-            }
-        }, 1000);
-    }
-
-    
-
-    function joinPool(entry, prize) {
-        if (coins < entry) return alert('❌ సరిపడా కాయిన్స్ లేవు!');
-        updateCoins(-entry);
-        alert('🏆 పూల్‌లో చేరారు! గెలిస్తే ' + prize + ' కాయిన్స్!');
-        switchTab('game');
-        startNewGame();
-    }
-
-    function saveProfile() {
-        var name = document.getElementById('prof-name').value.trim();
-        if (!name) return alert('పేరు నమోదు చేయండి.');
-        localStorage.setItem('tp_user', JSON.stringify({
-            name: name,
-            phone: document.getElementById('prof-phone').value,
-            email: document.getElementById('prof-email').value
-        }));
-        document.getElementById('header-user').innerText = '👤 ' + name;
-        alert('✅ ప్రొఫైల్ సేవ్ చేయబడింది!');
-    }
-
-    function rateApp(s) {
-        currentRating = s;
-        var stars = document.querySelectorAll('.star');
-        for (var i = 0; i < stars.length; i++) {
-            if (i < s) stars[i].classList.add('active');
-            else stars[i].classList.remove('active');
-        }
-    }
-
-    function submitRating() {
-        if (!currentRating) return alert('స్టార్ ఎంచుకోండి.');
-        alert('⭐ ' + currentRating + '-స్టార్ రేటింగ్‌కు ధన్యవాదాలు!');
-    }
-
-    function setLang(l) {
-        document.getElementById('lang-en').classList.toggle('active', l === 'en');
-        document.getElementById('lang-te').classList.toggle('active', l === 'te');
-        document.getElementById('about-en').style.display = (l === 'en') ? 'block' : 'none';
-        document.getElementById('about-te').style.display = (l === 'te') ? 'block' : 'none';
-    }
-
-    window.onload = function() {
-        document.getElementById('coin-count').innerText = coins;
-        var u = JSON.parse(localStorage.getItem('tp_user'));
-        if (u && u.name) {
-            document.getElementById('header-user').innerText = '👤 ' + u.name;
-            document.getElementById('prof-name').value = u.name;
-        }
-        startNewGame();
-    };
+  window.onload = function() {
+    document.getElementById('coin-count').innerText = coins;
+    loadProfile();
+    startNewGame();
+  };
 </script>
 </body>
 </html>
+
 
    
