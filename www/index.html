@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="te">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>తెలుగు పజిల్ గేమ్ 4</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      color: #ffffff;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    h1 {
+      font-size: 26px;
+      margin-bottom: 12px;
+      text-align: center;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    }
+    .stats {
+      display: flex;
+      gap: 20px;
+      background: rgba(255, 255, 255, 0.15);
+      padding: 10px 24px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+      font-size: 16px;
+      font-weight: bold;
+    }
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      width: 100%;
+      max-width: 340px;
+      aspect-ratio: 1 / 1;
+      background: rgba(0, 0, 0, 0.25);
+      padding: 10px;
+      border-radius: 16px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.35);
+    }
+    .tile {
+      background: linear-gradient(145deg, #ff9a44, #fc6076);
+      color: white;
+      font-size: 26px;
+      font-weight: bold;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      cursor: pointer;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+      transition: transform 0.1s ease;
+    }
+    .tile:active {
+      transform: scale(0.95);
+    }
+    .tile.empty {
+      background: transparent;
+      box-shadow: none;
+      cursor: default;
+    }
+    .controls {
+      margin-top: 24px;
+      display: flex;
+      gap: 12px;
+    }
+    button {
+      background: #00c853;
+      color: white;
+      border: none;
+      padding: 12px 24px;
+      font-size: 16px;
+      font-weight: bold;
+      border-radius: 10px;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.25);
+    }
+    button:active {
+      transform: scale(0.96);
+    }
+    #win-msg {
+      margin-top: 16px;
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffd54f;
+      text-align: center;
+      min-height: 26px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>🧩 తెలుగు పజిల్ గేమ్</h1>
+
+  <div class="stats">
+    <div>కదలికలు: <span id="moves">0</span></div>
+    <div>సమయం: <span id="timer">0</span>సె</div>
+  </div>
+
+  <div class="board" id="board"></div>
+
+  <div id="win-msg"></div>
+
+  <div class="controls">
+    <button onclick="initGame()">కొత్త ఆట (New Game)</button>
+  </div>
+
+  <script>
+    const boardEl = document.getElementById('board');
+    const movesEl = document.getElementById('moves');
+    const timerEl = document.getElementById('timer');
+    const winMsgEl = document.getElementById('win-msg');
+
+    let tiles = [];
+    let moves = 0;
+    let seconds = 0;
+    let timerInterval = null;
+    let gameWon = false;
+
+    function initGame() {
+      clearInterval(timerInterval);
+      moves = 0;
+      seconds = 0;
+      gameWon = false;
+      movesEl.textContent = moves;
+      timerEl.textContent = seconds;
+      winMsgEl.textContent = '';
+
+      tiles =;
+      shuffleBoard();
+      renderBoard();
+
+      timerInterval = setInterval(() => {
+        if (!gameWon) {
+          seconds++;
+          timerEl.textContent = seconds;
+        }
+      }, 1000);
+    }
+
+    function shuffleBoard() {
+      for (let i = 0; i < 200; i++) {
+        const emptyIdx = tiles.indexOf(0);
+        const neighbors = getValidMoves(emptyIdx);
+        const randomNeighbor = neighbors[Math.floor(Math.random() * neighbors.length)];
+        [tiles[emptyIdx], tiles[randomNeighbor]] = [tiles[randomNeighbor], tiles[emptyIdx]];
+      }
+    }
+
+    function getValidMoves(emptyIdx) {
+      const moves = [];
+      const row = Math.floor(emptyIdx / 4);
+      const col = emptyIdx % 4;
+      if (row > 0) moves.push(emptyIdx - 4);
+      if (row < 3) moves.push(emptyIdx + 4);
+      if (col > 0) moves.push(emptyIdx - 1);
+      if (col < 3) moves.push(emptyIdx + 1);
+      return moves;
+    }
+
+    function renderBoard() {
+      boardEl.innerHTML = '';
+      tiles.forEach((num, idx) => {
+        const div = document.createElement('div');
+        div.className = num === 0 ? 'tile empty' : 'tile';
+        div.textContent = num === 0 ? '' : num;
+        if (num !== 0) {
+          div.onclick = () => moveTile(idx);
+        }
+        boardEl.appendChild(div);
+      });
+    }
+
+    function moveTile(idx) {
+      if (gameWon) return;
+      const emptyIdx = tiles.indexOf(0);
+      const validMoves = getValidMoves(emptyIdx);
+      if (validMoves.includes(idx)) {
+        [tiles[emptyIdx], tiles[idx]] = [tiles[idx], tiles[emptyIdx]];
+        moves++;
+        movesEl.textContent = moves;
+        renderBoard();
+        checkWin();
+      }
+    }
+
+    function checkWin() {
+      for (let i = 0; i < 15; i++) {
+        if (tiles[i] !== i + 1) return;
+      }
+      gameWon = true;
+      clearInterval(timerInterval);
+      winMsgEl.textContent = `🎉 అభినందనలు! మీరు ${moves} కదలికల్లో గెలిచారు!`;
+    }
+
+    initGame();
+  </script>
+</body>
+</html>
