@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Signed Release APK
 
 on:
   push:
@@ -8,20 +8,45 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: 20
-      - uses: actions/setup-java@v4
+          node-version: '20'
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
-      - run: npm install
-      - run: npx cap add android
-      - run: npx cap sync android
-      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
+
+      - name: Install dependencies & sync Capacitor
+        run: |
+          npm install
+          npx cap sync android
+
+      - name: Build Unsigned Release APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleRelease
+
+      - name: Generate Keystore and Sign APK
+        run: |
+          keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias my-key-alias -storepass puzzle1234 -keypass puzzle1234 -dname "CN=TeluguPuzzle, OU=Dev, O=App, L=Hyd, S=TG, C=IN"
+          BUILD_TOOLS_DIR=$(ls -d $ANDROID_HOME/build-tools/* | tail -n 1)
+          $BUILD_TOOLS_DIR/zipalign -v -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk app-release-aligned.apk
+          $BUILD_TOOLS_DIR/apksigner sign --ks release-key.jks --ks-pass pass:puzzle1234 --key-pass pass:puzzle1234 --out telugu-puzzle-signed.apk app-release-aligned.apk
+
+      - name: Upload Signed APK & Keystore
+        uses: actions/upload-artifact@v4
         with:
-          name: Puzzlegame4-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: TeluguPuzzle-Signed-Release
+          path: |
+            telugu-puzzle-signed.apk
+            release-key.jks
+
