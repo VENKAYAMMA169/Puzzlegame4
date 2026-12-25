@@ -1,4 +1,4 @@
-name: Build Signed Release APK
+name: Build Signed Android APK
 
 on:
   push:
@@ -24,7 +24,6 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-
       - name: Install dependencies & add Android
         run: |
           npm install
@@ -45,11 +44,12 @@ jobs:
           $BUILD_TOOLS_DIR/zipalign -v -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk app-release-aligned.apk
           $BUILD_TOOLS_DIR/apksigner sign --ks release-key.jks --ks-key-alias "${{ secrets.KEY_ALIAS }}" --ks-pass "pass:${{ secrets.KEYSTORE_PASSWORD }}" --key-pass "pass:${{ secrets.KEY_PASSWORD }}" --out telugu-puzzle-signed.apk app-release-aligned.apk
 
-       - name: Upload Signed APK
+      - name: Upload Signed APK
         uses: actions/upload-artifact@v4
         with:
           name: TeluguPuzzle-Signed-Release
           path: telugu-puzzle-signed.apk
+
 
 
 
