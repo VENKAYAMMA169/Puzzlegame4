@@ -1,10 +1,9 @@
-
-   <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="te">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-    <title>తెలుగు పజిల్ గేమ్</title>
+    <title>తెలుగు పజిల్ ప్రో</title>
     <style>
         * {
             box-sizing: border-box;
@@ -14,190 +13,305 @@
             user-select: none;
         }
         body {
-            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
             color: white;
             display: flex;
             flex-direction: column;
             align-items: center;
-            justify-content: center;
             min-height: 100vh;
-            padding: 20px;
+            padding: 12px;
         }
-        h1 {
-            font-size: 28px;
-            margin-bottom: 15px;
-            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        .container {
+            width: 100%;
+            max-width: 360px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.12);
+            padding: 10px 14px;
+            border-radius: 14px;
+            margin-bottom: 12px;
+        }
+        .user-badge {
+            font-size: 13px;
+            font-weight: bold;
+            color: #80deea;
+            cursor: pointer;
+        }
+        .wallet-badge {
+            background: linear-gradient(45deg, #f59e0b, #d97706);
+            color: #fff;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .icon-btn {
+            background: rgba(255, 255, 255, 0.15);
+            border: none;
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            font-size: 16px;
+            cursor: pointer;
+        }
+        .nav-tabs {
+            display: flex;
+            width: 100%;
+            gap: 6px;
+            margin-bottom: 12px;
+        }
+        .nav-btn {
+            flex: 1;
+            padding: 10px 4px;
+            background: rgba(255, 255, 255, 0.1);
+            border: none;
+            color: #ccc;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .nav-btn.active {
+            background: #00b050;
+            color: white;
+        }
+        .section {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+        }
+        .section.active {
+            display: flex;
+        }
+        .selector-group {
+            display: flex;
+            gap: 6px;
+            width: 100%;
+            margin-bottom: 10px;
+        }
+        .chip-btn {
+            flex: 1;
+            padding: 7px 4px;
+            font-size: 12px;
+            font-weight: bold;
+            background: rgba(255, 255, 255, 0.12);
+            color: white;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .chip-btn.active {
+            background: #ff9800;
+            color: #111;
+            border-color: #ffe082;
         }
         .stats {
             display: flex;
-            gap: 20px;
-            background: rgba(255, 255, 255, 0.15);
-            padding: 10px 25px;
-            border-radius: 12px;
-            margin-bottom: 20px;
-            font-size: 18px;
+            justify-content: space-around;
+            width: 100%;
+            background: rgba(0, 0, 0, 0.35);
+            padding: 8px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            font-size: 13px;
             font-weight: bold;
         }
         .board {
             display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            grid-template-rows: repeat(4, 1fr);
-            gap: 10px;
+            gap: 6px;
             width: 320px;
             height: 320px;
-            background: rgba(0, 0, 0, 0.35);
-            padding: 12px;
+            background: rgba(0, 0, 0, 0.45);
+            padding: 10px;
             border-radius: 16px;
-            box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
         }
         .tile {
-            background: linear-gradient(145deg, #ffffff, #e6e6e6);
-            color: #1e3c72;
-            font-size: 26px;
+            background: linear-gradient(145deg, #ffffff, #e0e0e0);
+            color: #141e30;
             font-weight: bold;
             display: flex;
+            flex-direction: column;
             align-items: center;
             justify-content: center;
             border-radius: 10px;
             cursor: pointer;
-            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
-            transition: transform 0.1s;
+            box-shadow: 0 3px 6px rgba(0,0,0,0.3);
+            position: relative;
+        }
+        .tile.correct {
+            background: linear-gradient(145deg, #a5d6a7, #66bb6a);
+            color: #0d3b10;
+        }
+        .tile.photo-tile {
+            background: linear-gradient(145deg, #fff3e0, #ffe0b2);
+        }
+        .tile.photo-tile.correct {
+            background: linear-gradient(145deg, #c8e6c9, #81c784);
+        }
+        .tile small {
+            font-size: 10px;
+            color: #555;
+            position: absolute;
+            top: 3px;
+            left: 5px;
         }
         .tile:active {
-            transform: scale(0.95);
+            transform: scale(0.94);
         }
         .tile.empty {
             background: transparent;
             box-shadow: none;
             cursor: default;
         }
-        button {
-            margin-top: 25px;
-            padding: 14px 32px;
-            font-size: 18px;
+        .action-btn {
+            margin-top: 14px;
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
             font-weight: bold;
             color: white;
-            background: #00b050;
+            background: linear-gradient(90deg, #00b050, #008a3e);
             border: none;
             border-radius: 12px;
             cursor: pointer;
-            box-shadow: 0 5px 15px rgba(0, 176, 80, 0.4);
         }
-        button:active {
-            transform: scale(0.96);
+        .reward-ad-btn {
+            margin-top: 10px;
+            width: 100%;
+            padding: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            color: #111;
+            background: linear-gradient(90deg, #ffd54f, #ffb300);
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+        .card {
+            background: rgba(255, 255, 255, 0.1);
+            width: 100%;
+            padding: 14px;
+            border-radius: 14px;
+            margin-bottom: 10px;
+            border: 1px solid rgba(255,255,255,0.15);
+        }
+        .card h3 {
+            color: #ffd54f;
+            margin-bottom: 6px;
+            font-size: 16px;
+        }
+        .card p {
+            font-size: 13px;
+            color: #e0e0e0;
+            margin-bottom: 10px;
+        }
+        .pool-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .join-btn {
+            background: #2196f3;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .input-field {
+            width: 100%;
+            padding: 11px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border: none;
+            font-size: 14px;
+            background: rgba(255,255,255,0.95);
+            color: #111;
+        }
+        .ad-banner-box {
+            margin-top: 14px;
+            width: 320px;
+            min-height: 55px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px dashed rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 6px;
+            text-align: center;
+            font-size: 12px;
+            color: #bbb;
         }
     </style>
 </head>
 <body>
 
-    <h1>🧩 తెలుగు పజిల్ గేమ్</h1>
-    
-    <div class="stats">
-        <div>కదలికలు: <span id="moves">0</span></div>
-        <div>సమయం: <span id="timer">0</span>సె</div>
+<div class="container">
+    <div class="top-bar">
+        <div class="user-badge" onclick="switchTab('profile')" id="headerUser">👤 గెస్ట్ (Login)</div>
+        <div class="wallet-badge" onclick="switchTab('pools')">🪙 <span id="coinBalance">50</span></div>
+        <button class="icon-btn" id="soundBtn" onclick="toggleSound()">🔊</button>
     </div>
 
-    <div class="board" id="board"></div>
+    <div class="nav-tabs">
+        <button class="nav-btn active" id="tab-game" onclick="switchTab('game')">🎮 ఆట</button>
+        <button class="nav-btn" id="tab-pools" onclick="switchTab('pools')">🏆 ప్రైజ్ పూల్స్</button>
+        <button class="nav-btn" id="tab-profile" onclick="switchTab('profile')">👤 లాగిన్ / వాలెట్</button>
+    </div>
 
-    <button onclick="startNewGame()">కొత్త ఆట (New Game)</button>
+    <div class="section active" id="sec-game">
+        <div class="selector-group">
+            <button class="chip-btn active" id="mode-num" onclick="setMode('num')">123 నంబర్లు</button>
+            <button class="chip-btn" id="mode-photo" onclick="setMode('photo')">🖼️ ఫోటో పజిల్</button>
+            <button class="chip-btn" id="mode-tel" onclick="setMode('tel')">అ ఆ తెలుగు</button>
+        </div>
 
-    <script>
-        const boardElement = document.getElementById('board');
-        const movesElement = document.getElementById('moves');
-        const timerElement = document.getElementById('timer');
+        <div class="selector-group">
+            <button class="chip-btn active" id="lvl-3" onclick="setLevel(3)">లెవల్ 1 (3x3)</button>
+            <button class="chip-btn" id="lvl-4" onclick="setLevel(4)">లెవల్ 2 (4x4)</button>
+            <button class="chip-btn" id="lvl-5" onclick="setLevel(5)">లెవల్ 3 (5x5)</button>
+        </div>
 
-        let tiles = [];
-        let moves = 0;
-        let seconds = 0;
-        let timerInterval = null;
-        let isGameActive = false;
+        <div class="stats">
+            <div>కదలికలు: <span id="moves">0</span></div>
+            <div>సమయం: <span id="timer">0</span>సె</div>
+            <div>రివార్డ్: +<span id="rewardPreview">20</span> 🪙</div>
+        </div>
 
-        function startNewGame() {
-            moves = 0;
-            seconds = 0;
-            movesElement.innerText = moves;
-            timerElement.innerText = seconds;
-            clearInterval(timerInterval);
-            isGameActive = true;
+        <div class="board" id="board"></div>
 
-            tiles = Array.from({length: 15}, (_, i) => i + 1);
-            tiles.push(0);
+        <button class="action-btn" onclick="startNewGame()">🔄 కొత్త ఆట (New Game)</button>
+        <button class="reward-ad-btn" onclick="watchAdForCoins()">🎬 యాడ్ చూడండి +25 కాయిన్స్ పొందండి</button>
+    </div>
 
-            shuffleTiles();
-            renderBoard();
+    <div class="section" id="sec-pools">
+        <div class="card">
+            <h3>🥉 సిల్వర్ ప్రైజ్ పూల్ (Silver Pool)</h3>
+            <p>పూల్ విలువ: <b>500 కాయిన్స్</b> | విజేతలకు ప్రత్యేక బోనస్!</p>
+            <div class="pool-row">
+                <span>ఎంట్రీ ఫీజు: <b>30 🪙</b></span>
+                <button class="join-btn" onclick="joinPool('సిల్వర్ ప్రైజ్ పూల్', 30)">జాయిన్ అవ్వండి</button>
+            </div>
+        </div>
 
-            timerInterval = setInterval(() => {
-                if (isGameActive) {
-                    seconds++;
-                    timerElement.innerText = seconds;
-                }
-            }, 1000);
-        }
+        <div class="card">
+            <h3>🥈 గోల్డ్ ప్రైజ్ పూల్ (Gold Pool)</h3>
+            <p>పూల్ విలువ: <b>2,000 కాయిన్స్</b> | టాప్ 5 ప్లేయర్లకు రివార్డ్స్!</p>
+            <div class="pool-row">
 
-        function shuffleTiles() {
-            for (let i = 0; i < 150; i++) {
-                const emptyIndex = tiles.indexOf(0);
-                const validMoves = getValidMoves(emptyIndex);
-                const randomMove = validMoves[Math.floor(Math.random() * validMoves.length)];
-                [tiles[emptyIndex], tiles[randomMove]] = [tiles[randomMove], tiles[emptyIndex]];
-            }
-        }
-
-        function getValidMoves(emptyIndex) {
-            const valid = [];
-            const row = Math.floor(emptyIndex / 4);
-            const col = emptyIndex % 4;
-
-            if (row > 0) valid.push(emptyIndex - 4);
-            if (row < 3) valid.push(emptyIndex + 4);
-            if (col > 0) valid.push(emptyIndex - 1);
-            if (col < 3) valid.push(emptyIndex + 1);
-
-            return valid;
-        }
-
-        function renderBoard() {
-            boardElement.innerHTML = '';
-            tiles.forEach((num, index) => {
-                const tileDiv = document.createElement('div');
-                tileDiv.classList.add('tile');
-                if (num === 0) {
-                    tileDiv.classList.add('empty');
-                } else {
-                    tileDiv.innerText = num;
-                    tileDiv.onclick = () => moveTile(index);
-                }
-                boardElement.appendChild(tileDiv);
-            });
-        }
-
-        function moveTile(index) {
-            if (!isGameActive) return;
-            const emptyIndex = tiles.indexOf(0);
-            const validMoves = getValidMoves(emptyIndex);
-
-            if (validMoves.includes(index)) {
-                [tiles[emptyIndex], tiles[index]] = [tiles[index], tiles[emptyIndex]];
-                moves++;
-                movesElement.innerText = moves;
-                renderBoard();
-                checkWin();
-            }
-        }
-
-        function checkWin() {
-            for (let i = 0; i < 15; i++) {
-                if (tiles[i] !== i + 1) return;
-            }
-            isGameActive = false;
-            clearInterval(timerInterval);
-            setTimeout(() => {
-                alert(`అభినందనలు! మీరు ${moves} కదలికలలో మరియు ${seconds} సెకన్లలో పజిల్ పూర్తి చేశారు!`);
-            }, 100);
-        }
-
-        window.onload = startNewGame;
-    </script>
-</body>
-</html>
    
