@@ -320,8 +320,14 @@
     }, 200);
   }
 
-  function watchAd() {
-    window.openwindow.open('https://uplcm.com/4/12565914', '_blank');
+  function watchAd() {   
+   var a = document.createElement('a');
+    a.href = ('https://uplcm.com/4/12565914';
+    a.target = '_system';
+    document.body.appendChild(a);
+    a.click();
+
+    
 
     setTimeout(function() {
       updateCoins(25);
