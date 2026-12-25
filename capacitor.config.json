@@ -1,0 +1,6 @@
+{
+  "appId": "com.venkayamma.mynewapp",
+  "appName": "My New App",
+  "webDir": "www",
+  "bundledWebRuntime": false
+}
