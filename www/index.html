@@ -136,16 +136,16 @@
 <script>
     var gridSize = 3;
     var gameMode = 'numbers';
-    var tiles = [];
+    var tiles = new Array();
     var moves = 0;
     var seconds = 0;
     var timerInterval = null;
     var coins = parseInt(localStorage.getItem('tp_coins')) || 50;
     var soundOn = true;
     var currentRating = 0;
-    var emojis = ['🍎','🍌','🍇','🍉','🍓','🍒','🍍','🥝','🥑','🌽','🥕','🍔','🍕','🍩','🍦','🎈','🎁','⚽','🚗','✈️','🚀','🐶','🐱','🦁'];
-    
-    var teluguLetters = ['అ','ఆ','ఇ','ఈ','ఉ','ఊ','ఋ','ఎ','ఏ','ఐ','ఒ','ఓ','ఔ','అం','అః','క','ఖ','గ','ఘ','చ','ఛ','జ','ఝ','ట'];
+    var emojis = new Array('🍎','🍌','🍇','🍉','🍓','🍒','🍍','🥝','🥑','🌽','🥕','🍔','🍕','🍩','🍦','🎈','🎁','⚽','🚗','✈️','🚀','🐶','🐱','🦁');
+    var emojis = new Array('🍎','🍌','🍇','🍉','🍓','🍒','🍍','🥝','🥑','🌽','🥕','🍔','🍕','🍩','🍦','🎈','🎁','⚽','🚗','✈️','🚀','🐶','🐱','🦁');
+    var teluguLetters = new Array('అ','ఆ','ఇ','ఈ','ఉ','ఊ','ఋ','ఎ','ఏ','ఐ','ఒ','ఓ','ఔ','అం','అః','క','ఖ','గ','ఘ','చ','ఛ','జ','ఝ','ట');
 
     function playBeep(freq, duration) {
         if (!soundOn) return;
@@ -216,7 +216,7 @@
         document.getElementById('moves').innerText = 0;
         document.getElementById('timer').innerText = 0;
         var total = gridSize * gridSize;
-        tiles = [];
+        tiles = new Array();
         for (var i = 1; i < total; i++) tiles.push(i);
         tiles.push(0);
         var emptyIdx = total - 1;
@@ -238,7 +238,7 @@
     function getNeighbors(idx) {
         var r = Math.floor(idx / gridSize);
         var c = idx % gridSize;
-        var list = [];
+        var list = new Array();
         if (r > 0) list.push(idx - gridSize);
         if (r < gridSize - 1) list.push(idx + gridSize);
         if (c > 0) list.push(idx - 1);
@@ -293,15 +293,15 @@
         }, 200);
     }
 
- function watchAd() {
-    window.open('https://uplcm.com', '_blank');/4/12565914
-     
-    setTimeout(function() {
-        updateCoins(25);
-        playBeep(700, 0.15);
-    }, 3000); // 3 సెకన్ల తర్వాత కాయిన్స్ యాడ్ అవుతాయి
-}
-   
+    function watchAd() {
+        var adUrl = 'https://uplcm.com';
+            
+        window.open(adUrl, '_blank');
+        setTimeout(function() {
+            updateCoins(25);
+            playBeep(700, 0.15);
+        }, 3000);
+    }
 
     function joinPool(entry, prize) {
         if (coins < entry) return alert('❌ సరిపడా కాయిన్స్ లేవు!');
@@ -337,7 +337,12 @@
         alert('⭐ ' + currentRating + '-స్టార్ రేటింగ్‌కు ధన్యవాదాలు!');
     }
 
-    
+    function setLang(l) {
+        document.getElementById('lang-en').classList.toggle('active', l === 'en');
+        document.getElementById('lang-te').classList.toggle('active', l === 'te');
+        document.getElementById('about-en').style.display = (l === 'en') ? 'block' : 'none';
+        document.getElementById('about-te').style.display = (l === 'te') ? 'block' : 'none';
+    }
 
     window.onload = function() {
         document.getElementById('coin-count').innerText = coins;
@@ -346,18 +351,13 @@
             document.getElementById('header-user').innerText = '👤 ' + u.name;
             document.getElementById('prof-name').value = u.name;
         }
-        startNewGame();};
-    function setLang(l) {
-        document.getElementById('btn-en').classList.toggle('active', l === 'en');
-        document.getElementById('btn-te').classList.toggle('active', l === 'te');
-        document.getElementById('about-en').style.display = (l === 'en') ? 'block' : 'none';
-        document.getElementById('about-te').style.display = (l === 'te') ? 'block' : 'none';
-    }
-
-    
+        startNewGame();
+    };
 </script>
 </body>
 </html>
+
+
 
 
 
