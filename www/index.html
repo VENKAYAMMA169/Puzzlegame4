@@ -1,139 +1,4 @@
-<!DOCTYPE html>
-<html lang="te">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>తెలుగు పజిల్ గేమ్</title>
-    <style>
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: sans-serif; user-select: none; }
-        body { background: linear-gradient(135deg, #1b3b36, #102a2e); color: #fff; min-height: 100vh; display: flex; flex-direction: column; align-items: center; padding: 12px; }
-        .container { width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 10px; }
-        .top-bar { background: rgba(255,255,255,0.1); border-radius: 16px; padding: 10px 14px; display: flex; justify-content: space-between; align-items: center; }
-        .user-info { font-size: 15px; font-weight: bold; color: #64b5f6; cursor: pointer; }
-        .coin-badge { background: #f59e0b; color: #fff; padding: 5px 14px; border-radius: 20px; font-weight: bold; font-size: 15px; }
-        .sound-btn { background: rgba(255,255,255,0.15); border: none; color: #fff; width: 36px; height: 36px; border-radius: 50%; font-size: 16px; cursor: pointer; }
-        .nav-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
-        .btn-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-        .tab-btn, .mode-btn, .level-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.2); color: #e2e8f0; padding: 10px 4px; border-radius: 12px; font-size: 12px; font-weight: bold; cursor: pointer; text-align: center; }
-        .tab-btn.active { background: #10b981; border-color: #10b981; color: #fff; }
-        .mode-btn.active, .level-btn.active { background: #f59e0b; border-color: #f59e0b; color: #fff; }
-        .stats-bar { background: rgba(0,0,0,0.35); border-radius: 12px; padding: 10px 14px; display: flex; justify-content: space-between; font-size: 13px; font-weight: bold; }
-        .board-wrapper { background: #141c24; border-radius: 16px; padding: 10px; width: 100%; aspect-ratio: 1 / 1; display: flex; align-items: center; justify-content: center; box-shadow: inset 0 0 15px rgba(0,0,0,0.6); }
-        #puzzle-board { width: 100%; height: 100%; display: grid; gap: 6px; }
-        .tile { background: linear-gradient(145deg, #2563eb, #1d4ed8); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: bold; color: #fff; cursor: pointer; box-shadow: 0 4px 0 #1e3a8a; }
-        .tile:active { transform: scale(0.95); }
-        .tile.correct { background: linear-gradient(145deg, #10b981, #059669); box-shadow: 0 4px 0 #047857; }
-        .tile.empty { background: transparent; box-shadow: none; cursor: default; }
-        .action-btn { width: 100%; padding: 13px; border: none; border-radius: 14px; font-size: 16px; font-weight: bold; cursor: pointer; }
-        .new-game-btn { background: #10b981; color: #fff; box-shadow: 0 4px 0 #059669; }
-        .ad-btn { background: #f59e0b; color: #111827; box-shadow: 0 4px 0 #d97706; }
-        .panel { display: none; background: rgba(0,0,0,0.45); border-radius: 16px; padding: 16px; flex-direction: column; gap: 12px; }
-        .panel.active { display: flex; }
-        .card-box, .pool-card { background: rgba(255,255,255,0.08); padding: 12px; border-radius: 12px; }
-        .card-box { display: flex; flex-direction: column; gap: 8px; }
-        .pool-card { display: flex; justify-content: space-between; align-items: center; }
-        .join-btn { background: #10b981; border: none; color: #fff; padding: 8px 14px; border-radius: 8px; font-weight: bold; cursor: pointer; }
-        input, textarea { width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #475569; background: #1e293b; color: #fff; font-size: 14px; }
-        .stars { display: flex; justify-content: center; gap: 10px; font-size: 32px; cursor: pointer; margin: 6px 0; }
-        .star { color: #475569; }
-        .star.active { color: #fbbf24; }
-        .lang-switch { display: flex; gap: 8px; }
-        .lang-btn { flex: 1; padding: 8px; border-radius: 8px; border: 1px solid #64748b; background: transparent; color: #fff; font-weight: bold; cursor: pointer; }
-        .lang-btn.active { background: #2563eb; border-color: #2563eb; }
-        .info-text { font-size: 13px; line-height: 1.6; color: #cbd5e1; }
-    </style>
-</head>
-<body>
-<div class="container">
-    <div class="top-bar">
-        <div class="user-info" id="header-user" onclick="switchTab('profile')">👤 గెస్ట్ (Profile)</div>
-        <div class="coin-badge">🪙 <span id="coin-count">50</span></div>
-        <button class="sound-btn" id="sound-toggle" onclick="toggleSound()">🔊</button>
-    </div>
-    <div class="nav-row">
-        <button class="tab-btn active" id="tab-game" onclick="switchTab('game')">🎮 ఆట</button>
-        <button class="tab-btn" id="tab-pools" onclick="switchTab('pools')">🏆 పూల్స్</button>
-        <button class="tab-btn" id="tab-profile" onclick="switchTab('profile')">👤 ప్రొఫైల్</button>
-        <button class="tab-btn" id="tab-about" onclick="switchTab('about')">ℹ️ వివరాలు</button>
-    </div>
-    <div id="screen-game" style="display: flex; flex-direction: column; gap: 10px;">
-        <div class="btn-row">
-            <button class="mode-btn active" id="mode-numbers" onclick="setMode('numbers')">123 నంబర్లు</button>
-            <button class="mode-btn" id="mode-emoji" onclick="setMode('emoji')">🖼️ ఫోటో పజిల్</button>
-            <button class="mode-btn" id="mode-telugu" onclick="setMode('telugu')">అ ఆ తెలుగు</button>
-        </div>
-        <div class="btn-row">
-            <button class="level-btn active" id="lvl-3" onclick="setLevel(3)">లెవల్ 1 (3x3)</button>
-            <button class="level-btn" id="lvl-4" onclick="setLevel(4)">లెవల్ 2 (4x4)</button>
-            <button class="level-btn" id="lvl-5" onclick="setLevel(5)">లెవల్ 3 (5x5)</button>
-        </div>
-        <div class="stats-bar">
-            <span>కదలికలు: <span id="moves">0</span></span>
-            <span>సమయం: <span id="timer">0</span>సె</span>
-            <span>రివార్డ్: +<span id="reward-preview">20</span> 🪙</span>
-        </div>
-        <div class="board-wrapper">
-            <div id="puzzle-board"></div>
-        </div>
-        <button class="action-btn new-game-btn" onclick="startNewGame()">🔄 కొత్త ఆట (New Game)</button>
-        <button class="action-btn ad-btn" onclick="watchAd()">🎬 యాడ్ చూడండి +25 కాయిన్స్ పొందండి</button>
-    </div>
-    <div id="screen-pools" class="panel">
-        <h3>🏆 డైలీ ప్రైజ్ పూల్స్</h3>
-        <div class="pool-card">
-            <div><strong>బ్రాంజ్ పూల్</strong><br><small>ఎంట్రీ: 20 🪙 | గెలుపు: 50 🪙</small></div>
-            <button class="join-btn" onclick="joinPool(20, 50)">చేరండి</button>
-        </div>
-        <div class="pool-card">
-            <div><strong>సిల్వర్ పూల్</strong><br><small>ఎంట్రీ: 50 🪙 | గెలుపు: 150 🪙</small></div>
-            <button class="join-btn" onclick="joinPool(50, 150)">చేరండి</button>
-        </div>
-        <div class="pool-card">
-            <div><strong>గోల్డ్ పూల్</strong><br><small>ఎంట్రీ: 100 🪙 | గెలుపు: 350 🪙</small></div>
-            <button class="join-btn" onclick="joinPool(100, 350)">చేరండి</button>
-        </div>
-    </div>
-    <div id="screen-profile" class="panel">
-        <div class="card-box">
-            <h3>👤 యూజర్ ప్రొఫైల్</h3>
-            <input type="text" id="prof-name" placeholder="మీ పేరు (Name)">
-            <input type="tel" id="prof-phone" placeholder="ఫోన్ నంబర్ (Phone)">
-            <input type="email" id="prof-email" placeholder="ఈమెయిల్ (Email)">
-            <button class="action-btn new-game-btn" onclick="saveProfile()">💾 ప్రొఫైల్ సేవ్ చేయండి</button>
-        </div>
-        <div class="card-box">
-            <h3>⭐ యాప్ రేటింగ్</h3>
-            <div class="stars" id="star-container">
-                <span class="star" onclick="rateApp(1)">★</span>
-                <span class="star" onclick="rateApp(2)">★</span>
-                <span class="star" onclick="rateApp(3)">★</span>
-                <span class="star" onclick="rateApp(4)">★</span>
-                <span class="star" onclick="rateApp(5)">★</span>
-            </div>
-            <textarea id="rating-feedback" rows="2" placeholder="మీ అభిప్రాయం రాయండి..."></textarea>
-            <button class="action-btn ad-btn" onclick="submitRating()">రేటింగ్ పంపండి</button>
-        </div>
-    </div>
-    <div id="screen-about" class="panel">
-        <div class="lang-switch">
-            <button class="lang-btn active" id="lang-te" onclick="setLang('te')">తెలుగు</button>
-            <button class="lang-btn" id="lang-en" onclick="setLang('en')">English</button>
-        </div>
-        <div id="about-te" class="card-box">
-            <h3>🎮 యాప్ వివరాలు</h3>
-            <p class="info-text">తెలుగు పజిల్ గేమ్ మీ మెదడుకు పదును పెట్టే స్లైడింగ్ పజిల్ గేమ్. నంబర్లు, ఎమోజీలు మరియు తెలుగు అక్షరాలతో ఆడవచ్చు.</p>
-            <h4>⚠️ డిస్క్లైమర్</h4>
-            <p class="info-text">ఇందులో లభించే కాయిన్స్ వర్చువల్ గేమ్ పాయింట్లు మాత్రమే; వీటికి నిజమైన నగదు విలువ లేదు.</p>
-        </div>
-        <div id="about-en" class="card-box" style="display:none;">
-            <h3>🎮 App Description</h3>
-            <p class="info-text">Telugu Puzzle Game is a fun brain-training sliding tile puzzle game with Numbers, Emojis, and Telugu Alphabets.</p>
-            <h4>⚠️ Disclaimer</h4>
-            <p class="info-text">All coins and prize pools in this app are virtual game points only and hold no real-world monetary value.</p>
-        </div>
-    </div>
-</div>
-<script>
+
     var gridSize = 3;
     var gameMode = 'numbers';
     var tiles = new Array();
@@ -143,7 +8,7 @@
     var coins = parseInt(localStorage.getItem('tp_coins')) || 50;
     var soundOn = true;
     var currentRating = 0;
-    var emojis = new Array('🍎','🍌','🍇','🍉','🍓','🍒','🍍','🥝','🥑','🌽','🥕','🍔','🍕','🍩','🍦','🎈','🎁','⚽','🚗','✈️','🚀','🐶','🐱','🦁');
+    var adRunning = false;
     var emojis = new Array('🍎','🍌','🍇','🍉','🍓','🍒','🍍','🥝','🥑','🌽','🥕','🍔','🍕','🍩','🍦','🎈','🎁','⚽','🚗','✈️','🚀','🐶','🐱','🦁');
     var teluguLetters = new Array('అ','ఆ','ఇ','ఈ','ఉ','ఊ','ఋ','ఎ','ఏ','ఐ','ఒ','ఓ','ఔ','అం','అః','క','ఖ','గ','ఘ','చ','ఛ','జ','ఝ','ట');
 
@@ -288,20 +153,42 @@
         var reward = parseInt(document.getElementById('reward-preview').innerText);
         updateCoins(reward);
         setTimeout(function() {
-            alert('🎉 అభినందనలు! మీరు గెలిచారు! +' + reward + ' కాయిన్స్!');
+                        alert('🎉 అభినందనలు! మీరు గెలిచారు! +' + reward + ' కాయిన్స్!');
             startNewGame();
         }, 200);
     }
 
     function watchAd() {
-        var adUrl = 'https://uplcm.com';
+        if (adRunning) return;
+        adRunning = true;
+
+        var adUrl = 'https://uplcm.com/4/12565914';
             
-        window.open(adUrl, '_blank');
-        setTimeout(function() {
-            updateCoins(25);
-            playBeep(700, 0.15);
-        }, 3000);
+        window.open(adUrl, '_system');
+
+        var btn = document.querySelector('.ad-btn');
+        var timeLeft = 10;
+        btn.disabled = true;
+        btn.innerText = '⏳ యాడ్ లోడ్ అవుతోంది... (' + timeLeft + 'సె)';
+
+        var adTimer = setInterval(function() {
+
+            timeLeft--;
+            if (timeLeft > 0) {
+                btn.innerText = '⏳ వేచి ఉండండి... (' + timeLeft + 'సె)';
+            } else {
+                clearInterval(adTimer);
+                updateCoins(25);
+                playBeep(700, 0.15);
+                btn.innerText = '🎬 యాడ్ చూడండి +25 కాయిన్స్ పొందండి';
+                btn.disabled = false;
+                adRunning = false;
+                alert('🎉 ధన్యవాదాలు! +25 కాయిన్స్ జమ అయ్యాయి!');
+            }
+        }, 1000);
     }
+
+    
 
     function joinPool(entry, prize) {
         if (coins < entry) return alert('❌ సరిపడా కాయిన్స్ లేవు!');
@@ -356,11 +243,5 @@
 </script>
 </body>
 </html>
-
-
-
-
-
-
 
    
