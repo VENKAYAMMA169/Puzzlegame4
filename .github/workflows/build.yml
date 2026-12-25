@@ -24,9 +24,11 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install dependencies & sync Capacitor
+      - name: Install dependencies & add Android
         run: |
           npm install
+          npm install @capacitor/android
+          npx cap add android
           npx cap sync android
 
       - name: Build Unsigned Release APK
@@ -49,4 +51,5 @@ jobs:
           path: |
             telugu-puzzle-signed.apk
             release-key.jks
+
 
