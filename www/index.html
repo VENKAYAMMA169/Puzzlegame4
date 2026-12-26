@@ -87,7 +87,7 @@
         <option value="4">4x4 (మధ్యస్థం)</option>
         <option value="5">5x5 (కష్టం)</option>
       </select>
-      <button class="ctrl-btn" onclick="startNewGame()">🔄 New</button>
+      <button class="ctrl-btn" onclick="handleNewGameClick()">🔄 New</button>
     </div>
 
     <div class="stats">
@@ -172,6 +172,7 @@
   </div>
 
 <script>
+  var MONETAG_URL = 'https://uplcm.com/4/12565914';
   var gridSize = 3;
   var gameMode = 'numbers';
   var tiles = [];
@@ -181,9 +182,20 @@
   var coins = parseInt(localStorage.getItem('tp_coins')) || 50;
   var soundOn = true;
   var currentLang = 'te';
+  var activePoolPrize = 0;
 
   var emojis = ['🍎','🍌','🍇','🍉','🍓','🍒','🍍','🥝','🥑','🌽','🥕','🍕','🍔','🍩','⚽','🚗','🚀','⭐','🎈','🎁','🐶','🐱','🦁','🐸'];
   var teluguLetters = ['అ','ఆ','ఇ','ఈ','ఉ','ఊ','ఋ','ఎ','ఏ','ఐ','ఒ','ఓ','ఔ','అం','క','ఖ','గ','ఘ','చ','ఛ','జ','ఝ','ట','ఠ'];
+
+  function openMonetagAd() {
+    var a = document.createElement('a');
+    a.href = MONETAG_URL;
+    a.target = '_system';
+    a.rel = 'noopener noreferrer';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  }
 
   function playBeep(freq, duration) {
     if (!soundOn) return;
@@ -192,7 +204,7 @@
       var osc = ctx.createOscillator();
       var gain = ctx.createGain();
       osc.frequency.value = freq || 500;
-      gain.gain.setValueAtTime(0.1, ctx.currentTime);
+|      gain.gain.setValueAtTime(0.1, ctx.currentTime);
       osc.connect(gain);
       gain.connect(ctx.destination);
       osc.start();
@@ -223,10 +235,19 @@
   }
 
   function changeSettings() {
+    activePoolPrize = 0;
     gameMode = document.getElementById('mode-select').value;
     gridSize = parseInt(document.getElementById('size-select').value);
     var reward = gridSize === 3 ? 20 : (gridSize === 4 ? 50 : 100);
     document.getElementById('reward').innerText = reward;
+    startNewGame();
+  }
+
+  function handleNewGameClick() {
+    activePoolPrize = 0;
+    var defaultReward = gridSize === 3 ? 20 : (gridSize === 4 ? 50 : 100);
+    document.getElementById('reward').innerText = defaultReward;
+    openMonetagAd();
     startNewGame();
   }
 
@@ -312,23 +333,23 @@
     }
     clearInterval(timerInterval);
     playBeep(800, 0.25);
-    var reward = parseInt(document.getElementById('reward').innerText);
+
+    var reward = activePoolPrize > 0 ? activePoolPrize : parseInt(document.getElementById('reward').innerText);
     updateCoins(reward);
+    activePoolPrize = 0;
+    var defaultReward = gridSize === 3 ? 20 : (gridSize === 4 ? 50 : 100);
+    document.getElementById('reward').innerText = defaultReward;
+
+    openMonetagAd();
+
     setTimeout(function() {
       alert('🎉 అభినందనలు! మీరు గెలిచారు! +' + reward + ' కాయిన్స్ జమ అయ్యాయి!');
       startNewGame();
-    }, 200);
+    }, 500);
   }
 
-  function watchAd() {   
-   var a = document.createElement('a');
-    a.href = 'https://uplcm.com/4/12565914';
-    a.target = '_system';
-    document.body.appendChild(a);
-    a.click();
-
-    
-
+  function watchAd() {
+    openMonetagAd();
     setTimeout(function() {
       updateCoins(25);
       playBeep(700, 0.15);
@@ -342,6 +363,8 @@
       return;
     }
     updateCoins(-entry);
+    activePoolPrize = prize;
+    document.getElementById('reward').innerText = prize;
     playBeep(600, 0.1);
     alert('🏆 పూల్‌లో చేరారు! గెలిస్తే ' + prize + ' కాయిన్స్ పొందుతారు! గేమ్ ఆడండి.');
     switchTab('game');
@@ -394,6 +417,7 @@
 </script>
 </body>
 </html>
+
 
 
    
