@@ -37,18 +37,19 @@ jobs:
           chmod +x gradlew
           ./gradlew assembleRelease
 
-      - name: Decode Keystore and Sign APK
+      - name: Generate Keystore and Sign APK
         run: |
-          echo "${{ secrets.KEYSTORE_BASE64 }}" | base64 --decode > release-key.jks
+          keytool -genkey -v -keystore release-key.jks -keyalg RSA -keysize 2048 -validity 10000 -alias my-key-alias -storepass 123456 -keypass 123456 -dname "CN=TeluguPuzzle, OU=Dev, O=Venkayamma, L=Hyderabad, S=TS, C=IN"
           BUILD_TOOLS_DIR=$(ls -d $ANDROID_HOME/build-tools/* | tail -n 1)
           $BUILD_TOOLS_DIR/zipalign -v -p 4 android/app/build/outputs/apk/release/app-release-unsigned.apk app-release-aligned.apk
-          $BUILD_TOOLS_DIR/apksigner sign --ks release-key.jks --ks-key-alias "${{ secrets.KEY_ALIAS }}" --ks-pass "pass:${{ secrets.KEYSTORE_PASSWORD }}" --key-pass "pass:${{ secrets.KEY_PASSWORD }}" --out telugu-puzzle-signed.apk app-release-aligned.apk
+          $BUILD_TOOLS_DIR/apksigner sign --ks release-key.jks --ks-key-alias my-key-alias --ks-pass pass:123456 --key-pass pass:123456 --out telugu-puzzle-signed.apk app-release-aligned.apk
 
       - name: Upload Signed APK
         uses: actions/upload-artifact@v4
         with:
           name: TeluguPuzzle-Signed-Release
           path: telugu-puzzle-signed.apk
+
 
 
 
